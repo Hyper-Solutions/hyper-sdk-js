@@ -34,7 +34,7 @@ function sentBodies(): any[] {
 
 const session = new Session("test-key");
 const sensorInput = () => new SensorInput("", "", "3", "", "", "", "", "", "", "");
-const sbsdInput = (scriptUrl = "") => new SbsdInput("", "", "", "", "", "", "", "", scriptUrl);
+const sbsdInput = (scriptUrl = "https://example.com/abc.js?v=1") => new SbsdInput("", "", "", "", "", "", "", "", scriptUrl);
 const kasadaInput = (strict = false) => new KasadaPayloadInput("", "", "", "", "", strict);
 const telemetryInput = (context = "", j = "") =>
     new TelemetryInput("a", "b", "https://example.com/", "", "", "", context, "", "", j);
@@ -71,19 +71,25 @@ test("missing client hints are undefined", async () => {
     expect((await generateReese84Sensor(session, {} as any)).clientHints).toBeUndefined();
 });
 
-test("strict and scriptUrl are only sent when set", async () => {
+test("strict is only sent when set, scriptUrl is always sent", async () => {
     respondWith({ payload: "p", context: "c", headers: {} });
 
     await generateKasadaPayload(session, kasadaInput());
     await generateKasadaPayload(session, kasadaInput(true));
-    await generateSbsdPayload(session, sbsdInput());
     await generateSbsdPayload(session, sbsdInput("https://example.com/abc.js?v=1"));
 
-    const [kasadaOff, kasadaOn, sbsdOff, sbsdOn] = sentBodies();
+    const [kasadaOff, kasadaOn, sbsd] = sentBodies();
     expect(kasadaOff).not.toHaveProperty("strict");
     expect(kasadaOn.strict).toBe(true);
-    expect(sbsdOff).not.toHaveProperty("scriptUrl");
-    expect(sbsdOn.scriptUrl).toBe("https://example.com/abc.js?v=1");
+    expect(sbsd.scriptUrl).toBe("https://example.com/abc.js?v=1");
+});
+
+test("an sbsd input without scriptUrl is rejected before any request", async () => {
+    respondWith({ payload: "p", context: "c", headers: {} });
+
+    await expect(generateSbsdPayload(session, sbsdInput(""))).rejects.toThrow("scriptUrl is required");
+    await expect(generateSbsdPayload(session, new SbsdInput("", "", "", "", "", "", ""))).rejects.toThrow("scriptUrl is required");
+    expect(mockRequest).not.toHaveBeenCalled();
 });
 
 test("telemetry sends the flat sensor request plus j, each method on its own endpoint", async () => {
