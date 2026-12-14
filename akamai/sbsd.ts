@@ -27,7 +27,7 @@ export class SbsdInput {
      * @param ip The IPV4 address of your network or proxy.
      * @param acceptLanguage Your accept-language header.
      * @param context The context returned by the previous sbsd request. Leave empty on the first request, and on any hard block (an sbsd POST with a `t` parameter), which always sends the script.
-     * @param scriptUrl Optional: the absolute src of the SBSD script tag, query included. When set, the fingerprint's resource-timing signal carries the script's own entry the way a browser's does.
+     * @param scriptUrl The absolute src of the SBSD script tag, query included. Required on every request, with or without a context: the API rejects an sbsd request without it. The fingerprint's resource-timing signal carries the script's own entry the way a browser's does.
      */
     public constructor(uuid: string, o_cookie: string, pageUrl: string, userAgent: string, script: string, ip: string, acceptLanguage: string, context: string = "", scriptUrl: string = "") {
         this.uuid = uuid;

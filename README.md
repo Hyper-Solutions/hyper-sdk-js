@@ -218,10 +218,11 @@ Generate SBSD data for specialized Akamai challenges:
 import { SbsdInput, generateSbsdPayload } from 'hyper-sdk-js';
 
 const result = await generateSbsdPayload(session, new SbsdInput(
-    // sbsd input fields; the optional last argument, scriptUrl, is the
-    // absolute src of the SBSD script tag, query included
+    // sbsd input fields; the last argument, scriptUrl, is the absolute src of
+    // the SBSD script tag, query included, and is required on every request
 ));
-// POST result.payload; pass result.context in the next SbsdInput instead of the script.
+// POST result.payload; pass result.context in the next SbsdInput instead of the script,
+// with the same scriptUrl.
 // A hard block (an SBSD POST with a `t` parameter) always sends the script with an
 // empty context, never one from an earlier request.
 ```
