@@ -27,7 +27,7 @@ export class SbsdInput {
      * @param ip The IPV4 address of your network or proxy.
      * @param acceptLanguage Your accept-language header.
      * @param context The context returned by the previous sbsd request. Leave empty on the first request, and on any hard block (an sbsd POST with a `t` parameter), which always sends the script.
-     * @param scriptUrl The absolute src of the SBSD script tag, query included. Required on every request, with or without a context: {@link generateSbsdPayload} throws without it. The fingerprint's resource-timing signal carries the script's own entry the way a browser's does.
+     * @param scriptUrl The absolute src of the SBSD script tag, query included. Required on every request, with or without a context: the API rejects an sbsd request without it. The fingerprint's resource-timing signal carries the script's own entry the way a browser's does.
      */
     public constructor(uuid: string, o_cookie: string, pageUrl: string, userAgent: string, script: string, ip: string, acceptLanguage: string, context: string = "", scriptUrl: string = "") {
         this.uuid = uuid;
@@ -47,13 +47,8 @@ export class SbsdInput {
  * @param session The {@link Session}
  * @param input The {@link SbsdInput}
  * @returns {Promise<SbsdResult>} A {@link Promise} that, when resolved, will contain sbsd sensor data, context and client hints
- * @throws {Error} When the input has no scriptUrl. No request is made.
  */
 export async function generateSbsdPayload(session: Session, input: SbsdInput): Promise<SbsdResult> {
-    if (!input.scriptUrl) {
-        throw new Error("scriptUrl is required: the absolute src of the SBSD script tag, query included, on every sbsd request");
-    }
-
     const response = await sendScriptRequest<SbsdInput, IPayloadWithContextResponse>(
         session,
         "https://akm.hypersolutions.co/sbsd",

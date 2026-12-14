@@ -77,19 +77,14 @@ test("strict is only sent when set, scriptUrl is always sent", async () => {
     await generateKasadaPayload(session, kasadaInput());
     await generateKasadaPayload(session, kasadaInput(true));
     await generateSbsdPayload(session, sbsdInput("https://example.com/abc.js?v=1"));
+    await generateSbsdPayload(session, new SbsdInput("", "", "", "", "", "", ""));
 
-    const [kasadaOff, kasadaOn, sbsd] = sentBodies();
+    const [kasadaOff, kasadaOn, sbsd, sbsdWithout] = sentBodies();
     expect(kasadaOff).not.toHaveProperty("strict");
     expect(kasadaOn.strict).toBe(true);
     expect(sbsd.scriptUrl).toBe("https://example.com/abc.js?v=1");
-});
-
-test("an sbsd input without scriptUrl is rejected before any request", async () => {
-    respondWith({ payload: "p", context: "c", headers: {} });
-
-    await expect(generateSbsdPayload(session, sbsdInput(""))).rejects.toThrow("scriptUrl is required");
-    await expect(generateSbsdPayload(session, new SbsdInput("", "", "", "", "", "", ""))).rejects.toThrow("scriptUrl is required");
-    expect(mockRequest).not.toHaveBeenCalled();
+    // Never left out: the API answers a request without one, not the SDK.
+    expect(sbsdWithout.scriptUrl).toBe("");
 });
 
 test("telemetry sends the flat sensor request plus j, each method on its own endpoint", async () => {
