@@ -14,7 +14,7 @@ export class SbsdInput {
     readonly ip: string;
     readonly acceptLanguage: string;
     readonly context: string;
-    readonly scriptUrl?: string;
+    readonly scriptUrl: string;
 
     /**
      * Creates a new instance.
@@ -38,8 +38,7 @@ export class SbsdInput {
         this.ip = ip;
         this.acceptLanguage = acceptLanguage;
         this.context = context;
-        // Left out of the request body unless set.
-        this.scriptUrl = scriptUrl || undefined;
+        this.scriptUrl = scriptUrl;
     }
 }
 
